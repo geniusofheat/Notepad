@@ -3677,14 +3677,14 @@ const HELP_TOPICS_MAIN = [
     'This home screen holds your folders, and each folder holds your notes.',
     'Tap a folder title to open it.',
     'Tap a note title to open it for writing and formatting.',
-    'A folder holds either more folders or notes, never both.'
+    'A page can contain folders and notes together.'
   ]},
   { title: 'Making a folder', items: [
-    'Tap Add +, type a name, and tap Save to add it.',
+    'Tap +, choose Folder or Note, enter a name, and tap Save.',
     'New folders and notes go to the top of the list; use Move to put them where you want.'
   ]},
   { title: 'Adding and opening notes', items: [
-    'Open a folder that has no folders inside it, then tap Add + to make a note.',
+    'Open any folder, then tap + to add a folder or note.',
     'Type a title for the note and tap Save.',
     'Tap the note title to open the writing screen.',
     'Use the ← Back button on the note screen to return to the folder.'
