@@ -88,7 +88,7 @@
     if (itemCount) return word(itemCount, 'note', 'notes');
     return '0 folders';
   };
-  const rowCount = (k) => { const c = (k.children || []).length, i = (k.items || []).length; return c ? word(c, 'folder', 'folders') : i ? word(i, 'note', 'notes') : 'Empty'; };
+  const rowCount = (k) => { const c = visibleFolders(k).length, i = (k.items || []).length; return c || i ? countLabel(k) : 'Empty'; };
 
   function editBtn(kind, id, value, label, cls) {
     if (editRef && editRef.kind === kind && editRef.id === id) {
@@ -126,8 +126,7 @@
 
   function addKinds() { return ['list', 'note']; }
   function setupHtml(node, isRoot) {
-    const auto = isRoot && !node.children.length;
-    const cancel = auto ? '' : `<button class="remove-btn" onclick="plusCancel()" aria-label="Cancel">${X_SVG}</button>`;
+    const cancel = `<button class="remove-btn" onclick="plusCancel()" aria-label="Cancel">${X_SVG}</button>`;
     if (!plusKind) {
       const label = { list: '+ Folder', note: '+ Note' };
       return `<h2 class="setup-title">Setup instructions:</h2><div class="card setup-card">
@@ -230,7 +229,8 @@
     reset_history();
     document.execCommand('defaultParagraphSeparator', false, 'div');
     show_back_btn();
-    setBackLabel('navBackBtn', r.folder.title); setBackLabel('headerBackBtn', r.folder.title);
+    const backTitle = r.folder.id === ROOT_STORAGE_ID ? 'Notepad' : r.folder.title;
+    setBackLabel('navBackBtn', backTitle); setBackLabel('headerBackBtn', backTitle);
     fit_note_area();
   };
   window.open_note_ = window.open_note;
@@ -327,7 +327,7 @@ function setMoveActive(on) { const m = document.getElementById('moveBtn'), v = d
     /* a folder cannot go inside itself */
     const inside = (f, target) => f === target || (f.children || []).some((c) => inside(c, target));
     if (moveFolders.some((f) => inside(f, dest))) { mv.msg = 'A folder cannot go inside itself.'; paintMove(); return; }
-    src.items = src.items.filter((i) => !moveNotes.includes(i));
+    src.items.splice(0, src.items.length, ...src.items.filter((i) => !moveNotes.includes(i)));
     src.children.splice(0, src.children.length, ...src.children.filter((c) => !moveFolders.includes(c)));
     dest.items.unshift(...moveNotes);
     dest.children.unshift(...moveFolders);
