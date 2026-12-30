@@ -13,7 +13,8 @@
   <link rel="manifest" href="notepad_manifest.json">
   <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@200..900&family=Playfair+Display:wght@400;600&family=Space+Mono&family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600&family=Geologica:wght@400&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="notepad_stylesheet.css?v=21">
+  <link rel="stylesheet" href="notepad_stylesheet.css?v=22">
+  <link rel="stylesheet" href="notepad_list.css?v=1">
 
   <!-- Critical toolbar rules, kept here on purpose: even if the browser serves
        an old cached notepad_stylesheet.css, the formatting menu stays closed,
@@ -34,6 +35,39 @@
 <!-- ═══ END DOCUMENT HEAD ═══ -->
 
 <body>
+<div id="slPage">
+  <div id="crumbs" class="crumbs hidden"></div>
+  <nav class="nav-row">
+    <button class="nav-btn page-back hidden" id="slBack" onclick="handleBack()">← Back to : Notepad</button>
+    <div class="nav-right"><div class="nav-date" id="slDate"></div></div>
+  </nav>
+  <div>
+    <div class="page-label" id="pageLabel" style="display:none;"></div>
+    <div class="title-line">
+      <div id="titleSlot"></div>
+      <button class="pill-sm hidden" id="lockBtn" onclick="toggleLock()" aria-pressed="false">Unlocked</button>
+      <button class="help-btn" id="helpBtn" onclick="show_help_modal()" aria-label="Help"><span class="help-q">?</span><span class="help-word">help</span></button>
+    </div>
+  </div>
+  <div class="start-help hidden" id="startHelp"><p id="startHelpText">The Notepad uses folders to keep your notes neat and organized. Tap the Add button to create a folder and give it a name. Then open the folder you made and tap the add button to add notes.</p></div>
+  <div id="countBar"></div>
+  <div class="progress"><div class="progress-fill"></div></div>
+  <div id="notes-list"></div>
+  <div class="help-overlay" id="moveOverlay">
+    <div class="help-box move-box" onclick="event.stopPropagation()">
+      <h3>Move to:</h3>
+      <div class="move-crumbs" id="moveCrumbs"></div>
+      <button class="pill-sm hidden" id="moveUp" onclick="mvUp()">← Up one folder</button>
+      <div class="move-list" id="moveList"></div>
+      <div class="move-msg" id="moveMsg"></div>
+      <div class="move-btns">
+        <button class="btn-dark" id="moveSave" onclick="mvSave()">Save</button>
+        <button class="pill-outline" onclick="mvCancel()">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 
 <!-- ═══════════════════════════════════════════════════════════════════════
      BREADCRUMB — filled in by render_breadcrumb() in the JS
@@ -59,26 +93,16 @@
 <!-- ═══════════════════════════════════════════════════════════════════════
      MAIN PAGE DESCRIPTION — intro text shown only on the list-of-lists page
 ═══════════════════════════════════════════════════════════════════════ -->
-      <p id="mainPageDescription">Your lists live here; press the ? button to see how everything works.</p>
 <!-- ═══ END MAIN PAGE DESCRIPTION ═══ -->
 
 <!-- ═══════════════════════════════════════════════════════════════════════
      TOOLBAR ROW — always visible, [ new list + ] reveals input below
 ═══════════════════════════════════════════════════════════════════════ -->
-<div class="toolbar-row" id="listToolbarRow">
-  <div class="orange-btn" style="margin: 0px;" id="newListBtn" onclick="show_list_toolbar()">new list +</div>
-  <div class="orange-btn" style="margin: 0px;" id="editBtn" role="button" aria-pressed="false" onclick="toggle_edit_mode()">edit</div>
-</div>
 <!-- ═══ END TOOLBAR ROW ═══ -->
 
 <!-- ═══════════════════════════════════════════════════════════════════════
      SHARED INPUT DIVIDER — new list input row, plus hidden import file picker
 ═══════════════════════════════════════════════════════════════════════ -->
-<div id="listAddFields" style="display:none;">
-
-  <input class="text-input" id="newListInput" placeholder="Enter list name...">
-  <button class="orange-btn" style="margin: 0px;" onclick="add_category()">＋</button>
-</div>
 
 <input
   type="file"
@@ -96,15 +120,7 @@
   <!-- ═══════════════════════════════════════════════════════════════════
        NOTES LIST VIEW — level 1 + 2 (lists → note titles)
   ═══════════════════════════════════════════════════════════════════ -->
-  <div id="notes-list-view">
-
-    <div class="notepad-body">
-
-      <div id="notes-list"></div>
-
-    </div>
-
-  </div>
+  <div id="notes-list-view" style="display:none;"></div>
   <!-- ═══ END NOTES LIST VIEW ═══ -->
 
   <!-- ═══════════════════════════════════════════════════════════════════
@@ -975,7 +991,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
 <script src="notepad_sync.js?v=4"></script>
 <script src="notepad_fonts.js?v=3"></script>
-<script src="notepad_engine.js?v=8"></script>
+<script src="notepad_engine.js?v=9"></script>
+<script src="notepad_list.js?v=1"></script>
 <script src="notepad_photos.js?v=3"></script>
 <script src="notepad_menu.js?v=3"></script>
 

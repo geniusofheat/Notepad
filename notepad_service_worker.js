@@ -2,7 +2,7 @@
 // Keeps the whole app on the phone so it opens with no internet.
 // Change CACHE_NAME (v4 -> v5 ...) whenever you upload new files so phones pick them up.
 
-const CACHE_NAME = 'notepad-v23';
+const CACHE_NAME = 'notepad-v24';
 
 // Every file the app needs, all stored the first time the app is opened online.
 const ASSETS = [
@@ -12,6 +12,8 @@ const ASSETS = [
   'login.html',
   'index_redirect.js',
   'notepad_stylesheet.css',
+  'notepad_list.css',
+  'notepad_list.js',
   'notepad_sync.js',
   'notepad_fonts.js',
   'notepad_engine.js',

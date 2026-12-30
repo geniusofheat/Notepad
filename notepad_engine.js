@@ -111,16 +111,19 @@ function on_cloud_notes(cloud_notes) {
 function merge_cloud_notes(local, cloud) {
   const out = JSON.parse(JSON.stringify(cloud || []));
   const time = (x) => Date.parse((x && x.updated) || '') || 0;
-  (local || []).forEach((lc) => {
-    const cc = out.find((c) => c.id === lc.id);
-    if (!cc) { out.push(lc); return; }
+  const merge = (into, from) => (from || []).forEach((lc) => {
+    const cc = into.find((c) => c.id === lc.id);
+    if (!cc) { into.push(lc); return; }
     if (!cc.items) cc.items = [];
+    if (!cc.children) cc.children = [];
     (lc.items || []).forEach((li) => {
       const ci = cc.items.find((i) => i.id === li.id);
       if (!ci) cc.items.push(li);
       else if (time(li) > time(ci)) Object.assign(ci, li);
     });
+    merge(cc.children, lc.children);
   });
+  merge(out, local);
   return out;
 }
 
@@ -134,9 +137,6 @@ document.addEventListener('DOMContentLoaded', () => {
   // Start listening for changes pushed from other linked devices.
   if (typeof subscribeToNotes === 'function') subscribeToNotes(on_cloud_notes);
 
-  document.getElementById('newListInput').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') add_category();
-  });
 
   // #newNoteInput only exists while a note title is being added (redraw_list
   // creates it on demand), so it is usually missing at page load. Without this
@@ -309,22 +309,20 @@ function get_latest_note_update(notesData) {
 
   let latest = 0;
 
-  (notesData || []).forEach((category) => {
+  const walk = (folders) => (folders || []).forEach((folder) => {
+    // Renaming a folder stamps the folder itself.
+    const folder_time = Date.parse(folder.updated || '');
+    if (!Number.isNaN(folder_time) && folder_time > latest) latest = folder_time;
 
-    // Renaming a list stamps the list itself.
-    const category_time = Date.parse(category.updated || '');
-    if (!Number.isNaN(category_time) && category_time > latest) latest = category_time;
-
-    (category.items || []).forEach((item) => {
-
+    (folder.items || []).forEach((item) => {
       const time = Date.parse(item.updated || '');
-
-      if (!Number.isNaN(time) && time > latest) {
-        latest = time;
-      }
+      if (!Number.isNaN(time) && time > latest) latest = time;
     });
+
+    walk(folder.children);
   });
 
+  walk(notesData);
   return latest;
 }
 
@@ -347,373 +345,10 @@ function alpha_insert_index(arr, title) {
 }
 
 
-// ── SECTION 6: BREADCRUMB ───────────────────────────────────────────────────
-
-function render_breadcrumb() {
-  const el = document.getElementById('breadcrumb');
-  if (!el) return;
-
-  if (!nav.category_id && nav.level !== 'note') {
-    el.innerHTML = '';
-    return;
-  }
-
-  let crumbs = [{ label: 'Notepad', onclick: 'go_home()' }];
-
-  if (nav.category_id) {
-    const cat = notes.find(c => c.id === nav.category_id);
-    if (cat) crumbs.push({ label: cat.title, onclick: null });
-  }
-
-  if (nav.level === 'note' && nav.item_id) {
-    const item = find_item(nav.item_id);
-    if (item) crumbs.push({ label: item.title, onclick: null });
-  }
-
-  el.innerHTML = crumbs.map((c, i) => {
-    const sep = i > 0 ? '<span class="crumb-separator"> &gt; </span>' : '';
-    if (!c.onclick) {
-      return sep + `<span class="crumb current">${c.label}</span>`;
-    }
-    return sep + `<span class="crumb" onclick="${c.onclick}">${c.label}</span>`;
-  }).join('');
-}
-
-
-// ── SECTION 7: LIST TOOLBAR (NEW LIST) ──────────────────────────────────────
-
-function show_list_toolbar() {
-  const fields = document.getElementById('listAddFields');
-  if (fields) {
-    fields.style.display = 'flex';
-    setTimeout(() => {
-      const input = document.getElementById('newListInput');
-      if (input) { input.value = ''; input.focus(); }
-    }, 0);
-  }
-}
-window.show_list_toolbar = show_list_toolbar;
-
-function hide_list_toolbar() {
-  const fields = document.getElementById('listAddFields');
-  if (fields) fields.style.display = 'none';
-  const input = document.getElementById('newListInput');
-  if (input) input.value = '';
-}
-
-
-// ── SECTION 8: ADD NOTE ROW (PER LIST) ──────────────────────────────────────
-
-function show_add_note_row(cat_id) {
-  adding_to = cat_id;
-  expanded.add(cat_id);
-  nav.category_id = cat_id;
-
-  const desc = document.getElementById('description-paragraph');
-  if (desc) desc.style.display = 'none';
-
-  redraw_list();
-
-  setTimeout(() => {
-    const input = document.getElementById('newNoteInput');
-    if (input) { input.value = ''; input.focus(); }
-  }, 0);
-}
-window.show_add_note_row = show_add_note_row;
-
-function cancel_add_note() {
-  adding_to = null;
-
-  const input = document.getElementById('newNoteInput');
-  if (input) input.value = '';
-
-  const desc = document.getElementById('description-paragraph');
-  if (desc) desc.style.display = 'none';
-
-  redraw_list();
-}
-window.cancel_add_note = cancel_add_note;
-
-
-// ── SECTION 9: ADD CATEGORY (LEVEL 1) ───────────────────────────────────────
-
-function add_category() {
-  const input = document.getElementById('newListInput');
-  const title = input ? input.value.trim() : '';
-  if (!title) { if (input) input.focus(); return; }
-
-  const cat = {
-    id: make_id(),
-    title: title,
-    created: new Date().toISOString(),
-    items: []
-  };
-
-  const idx = alpha_insert_index(notes, title);
-  notes.splice(idx, 0, cat);
-  save_notes();
-  hide_list_toolbar();
-  redraw_list();
-}
-window.add_category = add_category;
-
-function delete_category(cat_id) {
-  const cat = notes.find(c => c.id === cat_id);
-  if (!cat) return;
-  if (!confirm(`Delete "${cat.title}" and all its notes?`)) return;
-
-  notes = notes.filter(c => c.id !== cat_id);
-  expanded.delete(cat_id);
-
-  if (adding_to === cat_id) {
-    adding_to = null;
-    cancel_add_note();
-  }
-
-  if (nav.category_id === cat_id) nav.category_id = null;
-
-  save_notes();
-  redraw_list();
-}
-window.delete_category = delete_category;
-
-
-// ── SECTION 10: ADD NOTE ITEM (LEVEL 2) ─────────────────────────────────────
-
-function add_note_item() {
-  if (!adding_to) return;
-
-  const input = document.getElementById('newNoteInput');
-  const title = input ? input.value.trim() : '';
-  if (!title) { if (input) input.focus(); return; }
-
-  const cat = notes.find(c => c.id === adding_to);
-  if (!cat) return;
-
-  const item = {
-    id: make_id(),
-    title,
-    content: '',
-    created: new Date().toISOString(),
-    updated: new Date().toISOString()
-  };
-
-  if (!cat.items) cat.items = [];
-
-  const idx = alpha_insert_index(cat.items, title);
-  cat.items.splice(idx, 0, item);
-
-  save_notes();
-  cancel_add_note();
-  redraw_list();
-}
-window.add_note_item = add_note_item;
-
-function delete_note_item(cat_id, item_id) {
-  const cat = notes.find(c => c.id === cat_id);
-  if (!cat) return;
-
-  cat.items = (cat.items || []).filter(i => i.id !== item_id);
-
-  save_notes();
-  redraw_list();
-}
-window.delete_note_item = delete_note_item;
-
-
-// ── SECTION 11: EXPAND / COLLAPSE LEVEL 1 ───────────────────────────────────
-
-function toggle_category(cat_id) {
-  if (expanded.has(cat_id)) {
-    expanded.delete(cat_id);
-    if (nav.category_id === cat_id) nav.category_id = null;
-  } else {
-    expanded.add(cat_id);
-    nav.category_id = cat_id;
-  }
-
-  redraw_list();
-}
-window.toggle_category = toggle_category;
-
-
-// ── SECTION 12: MAIN LIST RENDER ────────────────────────────────────────────
-
-// ── RENAMING TITLES ──────────────────────────────────────────────────────────
-// [ edit ] in the toolbar turns Edit mode on. While it is on, tapping a list
-// title or a note title (instead of opening it) turns that title into a text
-// box. Enter or ✓ saves the new name, ✕ cancels. Tap [ done ] to leave Edit mode.
-
-let edit_mode = false;
-let rename_target = null;      // { cat_id, item_id | null }
-
-function esc_attr(text) {
-  return String(text).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
-
-function current_title_of(target) {
-  const cat = notes.find((c) => c.id === target.cat_id);
-  if (!cat) return '';
-  if (!target.item_id) return cat.title;
-  const item = (cat.items || []).find((i) => i.id === target.item_id);
-  return item ? item.title : '';
-}
-
-function rename_row_html() {
-  return `
-    <input class="text-input rename-input" id="renameInput" value="${esc_attr(current_title_of(rename_target))}"
-           aria-label="New title" onkeydown="if(event.key==='Enter'){commit_rename();}else if(event.key==='Escape'){cancel_rename();}">
-    <button class="orange-btn" onmousedown="event.preventDefault()" onclick="commit_rename()" aria-label="Save name">✓</button>
-    <button class="orange-btn" onmousedown="event.preventDefault()" onclick="cancel_rename()" aria-label="Cancel">✕</button>`;
-}
-
-function toggle_edit_mode() {
-  if (nav.level === 'note') return;
-  if (rename_target) commit_rename();       // finish the title being typed first
-
-  edit_mode = !edit_mode;
-  rename_target = null;
-
-  const btn = document.getElementById('editBtn');
-  if (btn) {
-    btn.textContent = edit_mode ? 'done' : 'edit';
-    btn.classList.toggle('active', edit_mode);
-    btn.setAttribute('aria-pressed', edit_mode ? 'true' : 'false');
-  }
-  redraw_list();
-}
-window.toggle_edit_mode = toggle_edit_mode;
-
-// Tapping a title: rename it in Edit mode, otherwise open / close it as usual.
-function title_tap(cat_id, item_id) {
-  if (edit_mode) {
-    if (rename_target) commit_rename();
-    rename_target = { cat_id, item_id: item_id || null };
-    redraw_list();
-    return;
-  }
-  if (item_id) open_note(cat_id, item_id);
-  else toggle_category(cat_id);
-}
-window.title_tap = title_tap;
-
-function by_title(a, b) {
-  const x = a.title.trim().toLowerCase();
-  const y = b.title.trim().toLowerCase();
-  return x < y ? -1 : (x > y ? 1 : 0);
-}
-
-function commit_rename() {
-  if (!rename_target) return;
-  const box = document.getElementById('renameInput');
-  const target = rename_target;
-  const title = box ? box.value.trim() : '';
-  rename_target = null;
-
-  const cat = notes.find((c) => c.id === target.cat_id);
-  const entry = cat
-    ? (target.item_id ? (cat.items || []).find((i) => i.id === target.item_id) : cat)
-    : null;
-
-  // An empty name, or no change, leaves the title as it was.
-  if (entry && title && title !== entry.title) {
-    entry.title = title;
-    entry.updated = new Date().toISOString();       // so other devices pick up the new name
-    if (target.item_id) cat.items.sort(by_title);   // keep the A-Z order
-    else notes.sort(by_title);
-    save_notes();
-  }
-  redraw_list();
-}
-window.commit_rename = commit_rename;
-
-function cancel_rename() {
-  rename_target = null;
-  redraw_list();
-}
-window.cancel_rename = cancel_rename;
-
-function redraw_list() {
-  render_breadcrumb();
-
-  const list = document.getElementById('notes-list');
-  if (!list) return;
-
-  if (notes.length === 0) {
-    list.innerHTML = '<div class="np-inner"><div class="notepad-placeholder">Tap [ new list + ] above to create your first list.</div></div>';
-    return;
-  }
-
-  let html = '';
-
-  notes.forEach((cat) => {
-    const is_open = expanded.has(cat.id);
-    const is_adding = adding_to === cat.id;
-    const has_items = cat.items && cat.items.length > 0;
-
-    html += `<div class="np-cat">
-      <div class="np-head">
-        ${rename_target && rename_target.cat_id === cat.id && !rename_target.item_id
-          ? rename_row_html()
-          : `<span class="note-list-title" onclick="title_tap('${cat.id}')">${cat.title}</span>`}
-        <button class="np-add" onclick="show_add_note_row('${cat.id}')">Add +</button>
-        <button class="np-x" onclick="delete_category('${cat.id}')" aria-label="Delete list">✕</button>
-      </div>`;
-
-    if (is_adding) {
-      html += `
-        <div class="np-add-row">
-          <input class="text-input" id="newNoteInput" placeholder="Enter note title..." onkeydown="if(event.key==='Enter') add_note_item()">
-          <button class="orange-btn-44" onclick="add_note_item()">＋</button>
-          <button class="np-x" onclick="cancel_add_note()" aria-label="Cancel">✕</button>
-        </div>`;
-    }
-
-    if (is_open) {
-      if (has_items) {
-        cat.items.forEach((item) => {
-          html += `
-            <div class="np-note-row">
-              ${rename_target && rename_target.item_id === item.id
-                ? rename_row_html()
-                : `<span class="note-list-title" onclick="title_tap('${cat.id}', '${item.id}')">${item.title}</span>`}
-              <button class="np-x" onclick="delete_note_item('${cat.id}', '${item.id}')" aria-label="Delete note">✕</button>
-            </div>`;
-        });
-      } else {
-        html += `<div class="np-empty" id="description-paragraph">Tap [ add + ] beside the list title to create your first note.</div>`;
-      }
-    }
-
-    html += `</div>`;
-  });
-
-  list.innerHTML = '<div class="np-inner">' + html + '</div>';
-  list.classList.toggle('editing-titles', edit_mode);
-
-  // A title being renamed gets the cursor right away.
-  const box = document.getElementById('renameInput');
-  if (box) {
-    box.focus();
-    box.select();
-  }
-}
+// (The folder list — adding, opening, renaming, moving, deleting — lives in notepad_list.js.)
 
 
 // ── NAV + NOTE VIEW ─────────────────────────────────────────────────────────
-
-function go_home() {
-  nav.level = 1;
-  nav.category_id = null;
-  nav.item_id = null;
-  expanded.clear();
-  adding_to = null;
-  cancel_add_note();
-  hide_list_toolbar();
-  set_header_title('Notepad');
-  redraw_list();
-}
-window.go_home = go_home;
 
 // A first line typed (or loaded) with no paragraph around it has no "12 px after
 // it". Wrap such loose top-level text in a <div> so every paragraph is a block.
@@ -745,46 +380,6 @@ function wrap_loose_top_level() {
   flush();
 }
 
-function open_note(cat_id, item_id) {
-  const cat = notes.find(c => c.id === cat_id);
-  if (!cat) return;
-
-  const item = cat.items.find(i => i.id === item_id);
-  if (!item) return;
-
-  nav.level = 'note';
-  nav.category_id = cat_id;
-  nav.item_id = item_id;
-
-  document.getElementById('notes-list-view').style.display = 'none';
-  document.getElementById('note-editor-view').style.display = 'block';
-  document.querySelector('main').classList.add('hide-line');
-
-  const toolbar = document.getElementById('listToolbarRow');
-  if (toolbar) toolbar.style.display = 'none';
-
-  const mainDesc = document.getElementById('mainPageDescription');
-  if (mainDesc) mainDesc.style.display = 'none';
-
-  document.getElementById('note-title-display').textContent = item.title;
-  set_header_title('Note');
-  render_breadcrumb();
-  reset_fmt_toolbar();
-  document.getElementById('note-textarea').innerHTML = item.content || '';
-  wrap_loose_top_level();
-  if (typeof load_fonts_in_html === 'function') load_fonts_in_html(item.content);
-  reset_history();
-
-  // Makes the Enter key create a real new block (a <div>) instead of
-  // a line break, so formatting commands like ordered/unordered list
-  // attach to the correct line rather than the whole note from the start.
-  document.execCommand('defaultParagraphSeparator', false, 'div');
-
-  show_back_btn();
-  fit_note_area();
-}
-window.open_note = open_note;
-
 // The note box is a fixed-height scroll area that fills the screen below the
 // toolbar: a finger on the note scrolls the note only; a finger anywhere else
 // scrolls the whole page. Re-measured whenever the screen size, the keypad or
@@ -807,40 +402,7 @@ if (window.visualViewport) window.visualViewport.addEventListener('resize', fit_
 window.addEventListener('load', fit_note_area);
 
 
-// ── BACK NAVIGATION ─────────────────────────────────────────────────────────
-
-function handleBack() {
-  back_one_level();
-}
-window.handleBack = handleBack;
-
-function back_one_level() {
-  try { auto_save_current_note(); } catch (err) { console.error('Save on Back failed:', err); }
-  try { reset_fmt_toolbar(); } catch (err) { console.error(err); }
-
-  if (nav.level === 'note') {
-    document.getElementById('note-editor-view').style.display = 'none';
-    document.getElementById('notes-list-view').style.display = 'block';
-    document.querySelector('main').classList.remove('hide-line');
-
-    const toolbar = document.getElementById('listToolbarRow');
-    if (toolbar) toolbar.style.display = 'flex';
-
-    const mainDesc = document.getElementById('mainPageDescription');
-    if (mainDesc) mainDesc.style.display = 'block';
-
-    nav.level = 1;
-    nav.item_id = null;
-    expanded.add(nav.category_id);
-    set_header_title('Notepad');
-    redraw_list();
-    show_back_btn();
-  } else {
-    hide_back_btn();
-    window.history.back();
-  }
-}
-window.back_one_level = back_one_level;
+// (Opening a note and the Back button live in notepad_list.js, with the folder pages.)
 
 
 // ── LOOKUP HELPERS ──────────────────────────────────────────────────────────
@@ -4111,33 +3673,32 @@ window.redo_note = redo_note;
 // closes the one that was open (same idea as the Formatting list).
 
 const HELP_TOPICS_MAIN = [
-  { title: 'Your lists and notes', items: [
-    'This home screen holds your lists, and each list holds your notes.',
-    'Tap a list title to open or close it.',
+  { title: 'Your folders and notes', items: [
+    'This home screen holds your folders, and each folder holds your notes.',
+    'Tap a folder title to open it.',
     'Tap a note title to open it for writing and formatting.',
-    'New lists and new notes are placed in alphabetical order automatically.'
+    'A folder holds either more folders or notes, never both.'
   ]},
-  { title: 'Making a list', items: [
-    'Tap [ new list + ], type a title, and confirm to add it.',
-    'The new list appears in alphabetical order with the other lists.'
+  { title: 'Making a folder', items: [
+    'Tap Add +, type a name, and tap Save to add it.',
+    'New folders and notes go to the top of the list; use Move to put them where you want.'
   ]},
   { title: 'Adding and opening notes', items: [
-    'Open a list, then tap [ add + ] inside it.',
-    'Type a title for the note and confirm to add it.',
+    'Open a folder that has no folders inside it, then tap Add + to make a note.',
+    'Type a title for the note and tap Save.',
     'Tap the note title to open the writing screen.',
-    'Use the ← Back button on the note screen to return here.'
+    'Use the ← Back button on the note screen to return to the folder.'
   ]},
-  { title: 'Renaming lists and notes', items: [
-    'Tap [ edit ] in the toolbar to turn Edit mode on; the button now reads [ done ].',
-    'While Edit mode is on, tap any list title or note title and it turns into a text box with a cursor.',
-    'Type the new name, then press Enter or ✓ to save it (✕ cancels).',
-    'The renamed list or note moves to its new alphabetical place, and the change syncs to your other devices.',
-    'Tapping titles does not open them while Edit mode is on; tap [ done ] when you are finished.'
+  { title: 'Renaming, moving and deleting', items: [
+    'Tap Edit, then tap any title to rename it. Tap Save when you are done.',
+    'In Edit mode, check the folders or notes you want to move, tap Move, open the folder you want, and tap Save here.',
+    'The ▲ and ▼ buttons move the checked folders up or down in the list.',
+    'The ✕ next to a title deletes it (a folder is deleted with everything inside it, after you confirm).',
+    'Deleted folders and notes cannot be brought back.'
   ]},
-  { title: 'Deleting lists and notes', items: [
-    'The ✕ next to a list deletes that whole list and every note in it, after asking you to confirm.',
-    'The ✕ next to a note deletes only that note, right away, with no confirmation.',
-    'Deleted lists and notes cannot be brought back.'
+  { title: 'The Lock button', items: [
+    'Lock stops taps from opening, adding, editing or deleting anything by accident.',
+    'Tap it again to unlock.'
   ]},
   { title: 'Signing in', items: [
     'You sign in once with your Google account on the sign-in page, and the app opens to this list screen.',
