@@ -41,7 +41,7 @@
   function rootStorage() {
     let store = notes.find((x) => x && x.id === ROOT_STORAGE_ID);
     if (!store) {
-      store = { id: ROOT_STORAGE_ID, title: '__root_notes__', items: [], children: [] };
+      store = { id: ROOT_STORAGE_ID, title: '__root_notes__', created: now(), updated: now(), items: [], children: [] };
       notes.push(store);
     }
     if (!Array.isArray(store.items)) store.items = [];
@@ -261,6 +261,7 @@
     if (plusKind === 'list') node.children.unshift({ id: make_id(), title: name, created: now(), updated: now(), items: [], children: [] });
     else if (plusKind === 'note') node.items.unshift({ id: make_id(), title: name, content: '', created: now(), updated: now() });
     if (path.length) stamp(node);
+    else if (plusKind === 'note') stamp(rootStorage());
     plusOpen = false; plusKind = null;
     renderList(); save();
   };
@@ -281,7 +282,7 @@
     const n = curNode(), k = n.items.find((x) => x.id === id);
     if (!k || !confirm('Remove the note "' + k.title + '"?')) return;
     n.items.splice(n.items.indexOf(k), 1);
-    stamp(n);
+    if (path.length) stamp(n); else stamp(rootStorage());
     renderList(); save();
   };
 
@@ -332,6 +333,8 @@ function setMoveActive(on) { const m = document.getElementById('moveBtn'), v = d
     dest.items.unshift(...moveNotes);
     dest.children.unshift(...moveFolders);
     [src, dest].forEach((n) => { if (n.id !== '') stamp(n); });
+    if (!path.length && moveNotes.length) stamp(rootStorage());
+    if (!mv.path.length && moveNotes.length) stamp(rootStorage());
     moveNotes.forEach(stamp); moveFolders.forEach(stamp);
     sel = new Set(); window.mvCancel(); renderList(); save();
   };
