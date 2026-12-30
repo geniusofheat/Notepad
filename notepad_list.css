@@ -317,3 +317,44 @@
 #slPage .pill-outline.on, #slPage .btn-dark, #slPage .pill-sm.on:not(.lock-btn), #slPage .tab-btn.active {background: #1d6fd8 !important; border-color: #1d6fd8 !important; color: #fff !important;}
 #slPage .fbar .group-title {text-transform: none !important; letter-spacing: 0 !important; color: #1F2A24 !important; font: 700 20px/1.2 "DM Sans", sans-serif !important;}
 #slPage .chev {font-size: 0 !important; line-height: 0; display: inline-flex; align-items: center; flex: none; width: 14px;}
+
+
+/* Folder and note count bar — compact horizontal layout */
+#slPage #countBar .count-head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  margin: 0;
+  border-bottom: 1px solid var(--line, #e3ddd0);
+}
+#slPage #countBar .count-head > .group-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  white-space: nowrap;
+  font-size: 18px;
+}
+#slPage #countBar .count-head .row-btns {
+  display: flex;
+  flex: 0 0 auto;
+  width: auto;
+  margin: 0 0 0 auto;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+#slPage #countBar .add-plus-btn {
+  width: 36px;
+  min-width: 36px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 23px;
+  line-height: 1;
+}
+#slPage #countBar .setup-in { border-bottom: 0; }
+#slPage .progress { display: none; }
