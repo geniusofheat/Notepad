@@ -35,8 +35,21 @@
   };
 
 
-  /* the main page is a folder that holds the top-level folders */
-  const rootNode = () => ({ id: '', title: 'Notepad', items: [], children: notes });
+  /* Root-level notes live in a reserved storage node inside the existing notes array.
+     This keeps the existing array-based storage and Firebase sync format compatible. */
+  const ROOT_STORAGE_ID = '__notepad_root_storage__';
+  function rootStorage() {
+    let store = notes.find((x) => x && x.id === ROOT_STORAGE_ID);
+    if (!store) {
+      store = { id: ROOT_STORAGE_ID, title: '__root_notes__', items: [], children: [] };
+      notes.push(store);
+    }
+    if (!Array.isArray(store.items)) store.items = [];
+    if (!Array.isArray(store.children)) store.children = [];
+    return store;
+  }
+  /* The main page holds top-level folders and its own notes. */
+  const rootNode = () => ({ id: '', title: 'Notepad', items: rootStorage().items, children: notes });
   function nodeByPath(p) {
     let n = rootNode();
     for (const id of p) { const c = (n.children || []).find((x) => x.id === id); if (!c) break; n = c; }
@@ -67,6 +80,14 @@
 
   /* everything below the rule on a folder's page is a note title; on the main page the rows are folders */
   const word = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+  const visibleFolders = (n) => (n.children || []).filter((f) => f.id !== ROOT_STORAGE_ID);
+  const countLabel = (n) => {
+    const folders = visibleFolders(n).length, itemCount = (n.items || []).length;
+    if (folders && itemCount) return word(folders, 'folder', 'folders') + ' · ' + word(itemCount, 'note', 'notes');
+    if (folders) return word(folders, 'folder', 'folders');
+    if (itemCount) return word(itemCount, 'note', 'notes');
+    return '0 folders';
+  };
   const rowCount = (k) => { const c = (k.children || []).length, i = (k.items || []).length; return c ? word(c, 'folder', 'folders') : i ? word(i, 'note', 'notes') : 'Empty'; };
 
   function editBtn(kind, id, value, label, cls) {
@@ -90,6 +111,7 @@
   }
 
   function folderRows(list) {
+    list = list.filter((k) => k.id !== ROOT_STORAGE_ID);
     if (!list.length) return '';
     const ed = editMode && !locked;
     return `<section class="node"><div class="rows">${list.map((k) => `
@@ -102,20 +124,17 @@
       </div>`).join('')}</div></section>`;
   }
 
-  function addKinds(node, isRoot) {
-    if (isRoot) return ['list'];
-    return node.children.length ? ['list'] : ['item'];   // inside a folder, Add makes the folder you tap to write in
-  }
+  function addKinds() { return ['list', 'note']; }
   function setupHtml(node, isRoot) {
     const auto = isRoot && !node.children.length;
     const cancel = auto ? '' : `<button class="remove-btn" onclick="plusCancel()" aria-label="Cancel">${X_SVG}</button>`;
     if (!plusKind) {
-      const label = { list: 'Folder', item: 'Notes folder' };
+      const label = { list: '+ Folder', note: '+ Note' };
       return `<h2 class="setup-title">Setup instructions:</h2><div class="card setup-card">
         <p class="step-t">What would you like to add?</p>
         <div class="step-btns">${addKinds(node, isRoot).map((k) => `<button class="pill-sm" onclick="plusPick('${k}')">${label[k]}</button>`).join('')}${cancel}</div></div>`;
     }
-    const word = plusKind === 'item' ? 'note' : 'folder';
+    const word = plusKind === 'note' ? 'note' : 'folder';
     return `<h2 class="setup-title">Setup instructions:</h2><div class="card setup-card">
       <p class="step-t">Please type a name for your new ${word} and press save.</p>
       <div class="step-input"><input id="plusName" class="text-input" aria-label="Name of your ${word}">
@@ -127,11 +146,10 @@
   function sectionHead(node, isRoot) {
     let btns = '';
     if (!locked) {
-      if (!editMode) btns += `<button class="pill-sm" onclick="plusTap()" aria-label="Add">Add +</button>`;
+      if (!editMode) btns += `<button class="pill-sm add-plus-btn" onclick="plusTap()" aria-label="Add folder or note">+</button>`;
       btns += `<button class="pill-sm ${editMode ? 'on' : ''}" id="editBtn" onclick="toggleEdit()">Edit</button>`;
     }
-    const total = node.children.length + node.items.length;
-    const text = (isRoot || node.children.length) ? word(total, 'folder', 'folders') : word(total, 'note', 'notes');
+    const text = countLabel(node);
     const hasSel = selFolderIds().size > 0;
     const editBtns = editMode && !locked ? `<button class="pill-sm blue ${mv ? '' : 'act'}" id="editSaveBtn" onclick="toggleEdit()">Save</button><button class="pill-sm blue ${mv ? 'act' : ''}" id="moveBtn" onclick="openMove()">Move${sel.size ? ' (' + sel.size + ')' : ''}</button><span class="mv-gap"></span><button class="arrow-btn blue ${mv ? 'act' : ''}" onclick="fMove(-1)" ${hasSel ? '' : 'disabled'} aria-label="Move folder up">▲</button><button class="arrow-btn blue ${mv ? 'act' : ''}" onclick="fMove(1)" ${hasSel ? '' : 'disabled'} aria-label="Move folder down">▼</button>` : null;
     return `<div class="sec-head count-head"><h2 class="group-title">${text}</h2><div class="row-btns">${editBtns || btns}</div></div>`;
@@ -140,17 +158,16 @@
   function renderList() {
     const node = curNode(), isRoot = path.length === 0;
     kids(node);
-    if (isRoot && !node.children.length && !plusOpen) { plusOpen = true; plusKind = 'list'; }
     const setup = plusOpen && !locked ? `<div class="setup-in">${setupHtml(node, isRoot)}</div>` : '';
     $('countBar').innerHTML = `<div class="sec-box">${sectionHead(node, isRoot)}${setup}</div>`;
     const list = $('notes-list');
     let html = '';
-    if (node.children.length) html += `<div class="sec-box">${folderRows(node.children)}</div>`;
+    if (visibleFolders(node).length) html += `<div class="sec-box">${folderRows(node.children)}</div>`;
     if (node.items.length) html += `<div class="sec-box">${noteRows(node)}</div>`;
     list.innerHTML = html;
 
     $('titleSlot').innerHTML = `<h1 id="pageTitle">${editMode && !locked && !isRoot ? editBtn('title', node.id, node.title, 'Folder title', 'title') : esc(node.title)}</h1>`;
-    const lk = $('lockBtn'), has = node.children.length || node.items.length;
+    const lk = $('lockBtn'), has = visibleFolders(node).length || node.items.length;
     lk.classList.toggle('hidden', !has || editMode);
     lk.classList.toggle('on', locked);
     setLockBtn(lk, locked);
@@ -234,7 +251,7 @@
   window.handleBack = () => window.back_one_level();
 
   /* ---------- Add + ---------- */
-  window.plusTap = () => { const k = addKinds(curNode(), !path.length); plusOpen = true; plusKind = k.length === 1 ? k[0] : null; renderList(); };
+  window.plusTap = () => { plusOpen = true; plusKind = null; renderList(); };
   window.plusPick = (k) => { plusOpen = true; plusKind = k; renderList(); };
   window.plusCancel = () => { plusOpen = false; plusKind = null; renderList(); };
   window.plusConfirm = () => {
@@ -242,7 +259,7 @@
     if (!name) return;
     const node = curNode(); kids(node);
     if (plusKind === 'list') node.children.unshift({ id: make_id(), title: name, created: now(), updated: now(), items: [], children: [] });
-    else node.items.unshift({ id: make_id(), title: name, content: '', created: now(), updated: now() });
+    else if (plusKind === 'note') node.items.unshift({ id: make_id(), title: name, content: '', created: now(), updated: now() });
     if (path.length) stamp(node);
     plusOpen = false; plusKind = null;
     renderList(); save();
@@ -290,7 +307,7 @@
     const here = nodeByPath(mv.path), skip = selFolderIds();
     const names = [rootNode()].concat(mv.path.map((_, i) => nodeByPath(mv.path.slice(0, i + 1))));
     $('moveCrumbs').innerHTML = names.map((n) => esc(n.title)).join(' › ');
-    const list = kids(here).filter((c) => !skip.has(c.id));
+    const list = kids(here).filter((c) => c.id !== ROOT_STORAGE_ID && !skip.has(c.id));
     $('moveList').innerHTML = list.length
       ? list.map((c) => `<button class="move-row" onclick="mvOpen('${c.id}')"><span>${esc(c.title)}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')
       : `<p class="move-none">No folders inside ${esc(here.title)}.</p>`;
@@ -307,9 +324,6 @@ function setMoveActive(on) { const m = document.getElementById('moveBtn'), v = d
     const moveNotes = src.items.filter((i) => sel.has('n' + i.id));
     const moveFolders = src.children.filter((c) => sel.has('f' + c.id));
     if (dest === src) { mv.msg = 'Pick a different folder.'; paintMove(); return; }
-    if (moveNotes.length && !mv.path.length) { mv.msg = 'Pick a folder to put them in. Open a folder first.'; paintMove(); return; }
-    if (moveNotes.length && kids(dest).length) { mv.msg = 'Pick a different folder.'; paintMove(); return; }
-    if (moveFolders.length && dest.items.length) { mv.msg = 'Pick a different folder.'; paintMove(); return; }
     /* a folder cannot go inside itself */
     const inside = (f, target) => f === target || (f.children || []).some((c) => inside(c, target));
     if (moveFolders.some((f) => inside(f, dest))) { mv.msg = 'A folder cannot go inside itself.'; paintMove(); return; }
