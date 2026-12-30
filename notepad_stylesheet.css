@@ -1172,14 +1172,14 @@ p {
    Highlight API (a Range painted by the browser). It is never written into
    the note's HTML, so it cannot be saved. */
 ::highlight(fmt-select) {
-  background-color: #2f6fa3;
+  background-color: #000000;
   color: #ffffff;
 }
 
 /* Fallback for browsers without the Custom Highlight API: while select
    mode is on, the native selection itself is drawn blue/white. */
 #note-textarea.select-mode::selection {
-  background: #2f6fa3;
+  background: #000000;
   color: #ffffff;
 }
 
@@ -1540,7 +1540,7 @@ p { text-indent: 0; padding: 0; }
 .note-action-title.pressable { border-color: var(--ink); border-radius: 999px; }
 .note-action-btn { border: 1.5px solid var(--ink); color: var(--ink); border-radius: 10px; }
 #note-textarea { border-left: 4px solid var(--green); font-family: 'Crimson Pro', serif; }
-::highlight(fmt-select) { background-color: var(--green); color: #fff; }
+::highlight(fmt-select) { background-color: #000; color: #fff; }
 
 /* help window */
 .help-modal { border-radius: 16px; border: 1px solid var(--line); font-family: 'DM Sans', sans-serif; }
@@ -1586,3 +1586,54 @@ header { flex-direction: row; align-items: center; justify-content: space-betwee
 #notes-list .np-note-row, #notes-list .np-add-row, #notes-list .np-empty { background-color: #FAF8F3; margin: 0 10px; background-size: 100% 1px; }
 #notes-list .np-note-row, #notes-list .np-empty { padding-left: 22px; }
 #notes-list .np-add-row { padding-left: 22px; }
+/* the top row now always has a Back button, so keep it on one line */
+.nav-btn { white-space: nowrap; padding: 0 14px; }
+.top-left { gap: 10px; }
+.page-title { font-size: 28px; }
+.notepad-date { white-space: nowrap; font-size: 11px; }
+.nav-right { gap: 8px; }
+
+/* help button: dark fill, white text */
+.help-btn { background: #1F2A24; color: #fff; border-color: #1F2A24; }
+
+/* top row: Back, date and help; the page title sits on its own row under the Back button */
+header { flex-wrap: wrap; }
+header .page-title { flex: 0 0 100%; }
+header .page-title:empty { display: none; }
+/* Select button on: the empty-note message and the check beside the active value */
+.select-empty-msg { background: #fff; border: 1.5px solid var(--ink); border-radius: 12px; padding: 14px 16px; margin: 10px 4px; font: 400 16px/1.45 'DM Sans', sans-serif; color: var(--ink); }
+.fmt-check { display: inline-block; width: 22px; margin-right: 6px; font-weight: 700; }
+.fmt-quick-item { padding-left: 18px; }
+
+/* setup instructions (first-time guide) */
+.setup { margin: 4px 0 12px; }
+.setup-title { font: 700 17px 'DM Sans', sans-serif; margin: 6px 4px 8px; color: var(--ink); }
+.setup-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+.setup-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.setup-steps li { display: flex; flex-direction: column; gap: 2px; color: var(--muted); font-size: 16px; line-height: 1.4; }
+.setup-steps .step-head { font-weight: 500; }
+.setup-steps li.now { color: var(--ink); }
+.setup-steps li.now .step-head { font-weight: 700; }
+.np-setup { padding: 14px 16px; border-bottom: 1px solid var(--line); background: #fff; border-radius: 12px; margin-bottom: 8px; }
+.setup .setup-card { display: none; }
+
+/* help beside the page title */
+header .title-line { flex: 0 0 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+header .title-line .page-title { flex: 1; min-width: 0; }
+header .title-line .page-title:empty { display: block; min-height: 1px; }
+
+/* setup container: one black border, white background */
+.np-setup { background: #fff; border: 1.5px solid var(--ink); border-radius: 12px; padding: 14px 16px; margin: 0; }
+.setup .setup-title { margin-top: 12px; }
+
+/* folders bare; each note title in its own bordered white row, offset from the folder */
+#notes-list { background: none; border: 0; border-radius: 0; padding: 0; margin: 0; overflow: visible; }
+#notes-list .np-inner { background: none; border: 0; border-radius: 0; overflow: visible; display: flex; flex-direction: column; gap: 10px; }
+#notes-list .np-cat { background: none; background-image: none; border: 0; border-radius: 0; overflow: visible; }
+#notes-list .np-cat + .np-cat { border-top: 0; background-image: none; }
+#notes-list .np-head { padding: 0 0 0 2px; }
+#notes-list .np-note-row, #notes-list .np-add-row, #notes-list .np-empty {
+  background: #fff; background-image: none; border: 1.5px solid var(--ink); border-radius: 12px; margin: 8px 0 0 20px; }
+#notes-list .np-note-row { padding: 0 4px 0 14px; }
+#notes-list .np-add-row { padding: 8px 6px 8px 10px; }
+#notes-list .np-empty { padding: 12px 14px; }
