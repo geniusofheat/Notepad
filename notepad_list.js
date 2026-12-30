@@ -323,7 +323,7 @@ function setMoveActive(on) { const m = document.getElementById('moveBtn'), v = d
     const dest = nodeByPath(mv.path), src = curNode();
     const moveNotes = src.items.filter((i) => sel.has('n' + i.id));
     const moveFolders = src.children.filter((c) => sel.has('f' + c.id));
-    if (dest === src) { mv.msg = 'Pick a different folder.'; paintMove(); return; }
+    if (mv.path.join('/') === path.join('/')) { mv.msg = 'Pick a different folder.'; paintMove(); return; }
     /* a folder cannot go inside itself */
     const inside = (f, target) => f === target || (f.children || []).some((c) => inside(c, target));
     if (moveFolders.some((f) => inside(f, dest))) { mv.msg = 'A folder cannot go inside itself.'; paintMove(); return; }
