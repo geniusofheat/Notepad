@@ -1,6 +1,6 @@
 /* ============================================================
    NOTEPAD FOLDER PAGES — same look and nesting as the Shopping List.
-   Folders hold subfolders OR notes. Data: notes = [ folder ], folder =
+   Folders can hold subfolders AND notes. Data: notes = [ folder ], folder =
    { id, title, items:[note], children:[folder] }, note = { id, title, content }.
    (The note editor itself lives in notepad_engine.js.)
    ============================================================ */
