@@ -1637,3 +1637,18 @@ header .title-line .page-title:empty { display: block; min-height: 1px; }
 #notes-list .np-note-row { padding: 0 4px 0 14px; }
 #notes-list .np-add-row { padding: 8px 6px 8px 10px; }
 #notes-list .np-empty { padding: 12px 14px; }
+
+
+/* Hide the large page title while a note is open. */
+body:has(#note-editor-view[style*="display: block"]) #pageTitle {
+  display: none !important;
+}
+
+/* Label above the selected note title. */
+.note-title-label {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0 0 2px;
+}
