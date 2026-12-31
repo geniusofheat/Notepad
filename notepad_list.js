@@ -171,8 +171,7 @@
     lk.classList.toggle('on', locked);
     setLockBtn(lk, locked);
     lk.setAttribute('aria-pressed', locked);
-    $('helpBtn').classList.toggle('hidden', !isRoot);
-    setPageLabel(isRoot ? '' : 'Folder Name');
+    setPageLabel(isRoot ? '' : 'FOLDER:');
     $('slBack').classList.toggle('hidden', isRoot);
     setBackLabel('slBack', path.length > 1 ? nodeByPath(path.slice(0, -1)).title : 'Notepad');
     $('startHelp').classList.toggle('hidden', !isRoot);
