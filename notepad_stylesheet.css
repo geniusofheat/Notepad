@@ -1455,7 +1455,7 @@ p {
 }
 html { background: var(--paper); min-height: 100%; }
 body { background: var(--paper); color: var(--ink); font-family: 'DM Sans', sans-serif;
-  max-width: 480px; width: 100%; margin: 0 auto; padding: 12px 20px 32px; }
+  max-width: 480px; width: 100%; margin: 0 auto; padding: 12px 5px 32px; }
 button { font-family: inherit; cursor: pointer; }
 
 /* nav row + title */
