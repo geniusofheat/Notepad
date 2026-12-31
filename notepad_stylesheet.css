@@ -1652,3 +1652,11 @@ body:has(#note-editor-view[style*="display: block"]) #pageTitle {
   color: var(--ink);
   margin: 0 0 2px;
 }
+
+
+/* Note page heading: NOTE label and Help share a row; note title is underneath. */
+.note-title-row { display:flex; flex-direction:column; gap:4px; padding:0 4px; }
+.note-label-row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.note-label-row .note-title-label { margin:0; }
+.note-label-row .help-btn { flex:0 0 auto; }
+.note-title-row h3 { margin:0; }
