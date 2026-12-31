@@ -357,9 +357,6 @@
   line-height: 1;
 }
 #slPage #countBar .setup-in { border-bottom: 0; }
-#slPage .progress { display: none; }
-
-
 /* Black outlines for the folder list container and folder-count bar */
 #slPage #notes-list > .sec-box:first-child {
   border: 1.5px solid #000;
@@ -374,4 +371,20 @@
   margin: 10px 12px 0;
   font: 700 17px/1.25 'DM Sans', sans-serif;
   color: var(--ink);
+}
+
+
+/* Horizontal bar directly below the folder-count bar, matching Meal Planner Notepad. */
+#slPage .progress {
+  height: 8px;
+  border-radius: 999px;
+  background: #E3DDCF;
+  overflow: hidden;
+}
+#slPage .progress-fill {
+  height: 8px;
+  width: 0;
+  border-radius: 999px;
+  background: var(--green);
+  transition: width .2s;
 }
