@@ -358,3 +358,12 @@
 }
 #slPage #countBar .setup-in { border-bottom: 0; }
 #slPage .progress { display: none; }
+
+
+/* Black outlines for the folder list container and folder-count bar */
+#slPage #notes-list > .sec-box:first-child {
+  border: 1.5px solid #000;
+}
+#slPage #countBar > .sec-box {
+  border: 1.5px solid #000;
+}
