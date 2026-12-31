@@ -161,8 +161,8 @@
     $('countBar').innerHTML = `<div class="sec-box">${sectionHead(node, isRoot)}${setup}</div>`;
     const list = $('notes-list');
     let html = '';
-    if (visibleFolders(node).length) html += `<div class="sec-box">${folderRows(node.children)}</div>`;
-    if (node.items.length) html += `<div class="sec-box">${noteRows(node)}</div>`;
+    if (visibleFolders(node).length) html += `<div class="sec-box"><div class="list-section-label">Folders:</div>${folderRows(node.children)}</div>`;
+    if (node.items.length) html += `<div class="sec-box"><div class="list-section-label">Notes:</div>${noteRows(node)}</div>`;
     list.innerHTML = html;
 
     $('titleSlot').innerHTML = `<h1 id="pageTitle">${editMode && !locked && !isRoot ? editBtn('title', node.id, node.title, 'Folder title', 'title') : esc(node.title)}</h1>`;
