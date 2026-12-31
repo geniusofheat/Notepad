@@ -367,3 +367,11 @@
 #slPage #countBar > .sec-box {
   border: 1.5px solid #000;
 }
+
+
+/* Section titles inside the folder and note containers. */
+#slPage .list-section-label {
+  margin: 10px 12px 0;
+  font: 700 17px/1.25 'DM Sans', sans-serif;
+  color: var(--ink);
+}
