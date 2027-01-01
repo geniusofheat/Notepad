@@ -140,9 +140,6 @@
 #slPage .list-tabs { margin: 4px 0 6px; }
 #slPage .tab-btn { flex: 1 1 0; height: 48px; border-radius: 999px; font-size: 16px; font-weight: 700; border: 1.5px solid #1F2A24; background: #fff; color: #1F2A24; }
 #slPage .tab-btn.active { background: #1F2A24; color: #fff; }
-#slPage .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 13px; margin: 8px 4px 4px; color: var(--muted); }
-#slPage .crumbs button { background: none; border: 0; padding: 2px 0; font: inherit; color: var(--ink); text-decoration: underline; cursor: pointer; }
-#slPage .crumbs .here { font-weight: 600; color: var(--ink); }
 #slPage #pageTitle { font-family: 'Fraunces', serif; font-size: 34px; font-weight: 600; line-height: 1.1; overflow-wrap: anywhere; }
 #slPage .page-total { font-family: 'Geologica', sans-serif; font-size: 18px; margin: 4px 0 0; }
 #slPage .start-help { display: flex; flex-direction: column; gap: 10px; padding: 0 4px; color: var(--muted); font-size: 16px; line-height: 1.45; }
