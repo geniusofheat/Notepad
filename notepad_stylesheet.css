@@ -1660,3 +1660,8 @@ body:has(#note-editor-view[style*="display: block"]) #pageTitle {
 .note-label-row .note-title-label { margin:0; }
 .note-label-row .help-btn { flex:0 0 auto; }
 .note-title-row h3 { margin:0; }
+
+
+/* Keep the note-page date at the far right and separate each note title from its label. */
+header .nav-right { margin-left: auto; }
+.note-title-row h3 { margin-top: 20px; }
