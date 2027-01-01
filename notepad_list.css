@@ -403,6 +403,6 @@
 
 
 /* Folder titles: keep the date right and inset titles from the left edge. */
-#slPage .nav-row .nav-right { margin-left: auto; }
+#slPage .nav-row .nav-right { margin-left: auto; margin-right: 20px; }
 #slPage .title-line #titleSlot .page-title,
 #slPage .title-line #titleSlot > h1 { margin-left: 20px; margin-top: 0; }
