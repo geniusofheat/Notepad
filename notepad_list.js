@@ -26,13 +26,6 @@
     const e = document.getElementById('pageLabel');
     if (e) { e.textContent = text; e.style.display = text ? '' : 'none'; }
   };
-  const setLockBtn = (btn, isLocked) => {
-    if (!btn) return;
-    const shackle = isLocked ? 'M8 11V8a4 4 0 0 1 8 0v3' : 'M8 11V8a4 4 0 0 1 7.5-1.9';
-    btn.classList.add('lock-btn');
-    btn.classList.toggle('is-locked', !!isLocked);
-    btn.innerHTML = '<svg class="lock-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + shackle + '"/><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/></svg><span>' + (isLocked ? 'Locked' : 'Unlocked') + '</span>';
-  };
 
 
   /* Root-level notes live in a reserved storage node inside the existing notes array.
@@ -166,11 +159,7 @@
     list.innerHTML = html;
 
     $('titleSlot').innerHTML = `<h1 id="pageTitle">${editMode && !locked && !isRoot ? editBtn('title', node.id, node.title, 'Folder title', 'title') : esc(node.title)}</h1>`;
-    const lk = $('lockBtn'), has = visibleFolders(node).length || node.items.length;
-    lk.classList.toggle('hidden', !has || editMode);
-    lk.classList.toggle('on', locked);
-    setLockBtn(lk, locked);
-    lk.setAttribute('aria-pressed', locked);
+    const has = visibleFolders(node).length || node.items.length;
     setPageLabel(isRoot ? '' : 'FOLDER:');
     $('slBack').classList.toggle('hidden', isRoot);
     setBackLabel('slBack', path.length > 1 ? nodeByPath(path.slice(0, -1)).title : 'Notepad');
@@ -288,7 +277,6 @@
   /* ---------- Edit / Lock / Move ---------- */
   window.toggleSel = (key) => { if (sel.has(key)) sel.delete(key); else sel.add(key); renderList(); };
   window.toggleEdit = () => { commitPending(); editMode = !editMode; sel = new Set(); editRef = null; if (editMode) { plusOpen = false; plusKind = null; } renderList(); };
-  window.toggleLock = () => { commitPending(); locked = !locked; if (locked) { editMode = false; plusOpen = false; plusKind = null; } editRef = null; renderList(); };
   window.fMove = (dir) => {
     const c = curNode().children, S = selFolderIds();
     if (!S.size) return;
