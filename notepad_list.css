@@ -357,11 +357,9 @@
   line-height: 1;
 }
 #slPage #countBar .setup-in { border-bottom: 0; }
-/* Black outlines for the folder list container and folder-count bar */
-#slPage #notes-list > .sec-box:first-child {
-  border: 1.5px solid #000;
-}
-#slPage #countBar > .sec-box {
+/* Black outlines for the folder-count bar and the Folders and Notes containers */
+#slPage #countBar > .sec-box,
+#slPage #notes-list > .sec-box {
   border: 1.5px solid #000;
 }
 
