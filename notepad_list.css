@@ -346,13 +346,19 @@
   gap: 8px;
 }
 #slPage #countBar .add-plus-btn {
-  width: 36px;
+  width: auto;
   min-width: 36px;
-  padding: 0;
-  border-radius: 50%;
-  font-size: 23px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
   line-height: 1;
+  white-space: nowrap;
 }
+#slPage #countBar .add-plus-btn .plus-sign { font-size: 23px; line-height: 1; }
 #slPage #countBar .setup-in { border-bottom: 0; }
 /* Black outlines for the folder-count bar and the Folders and Notes containers */
 #slPage #countBar > .sec-box,

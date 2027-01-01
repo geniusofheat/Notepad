@@ -138,7 +138,7 @@
   function sectionHead(node, isRoot) {
     let btns = '';
     if (!locked) {
-      if (!editMode) btns += `<button class="pill-sm add-plus-btn" onclick="plusTap()" aria-label="Add folder or note">+</button>`;
+      if (!editMode) btns += `<button class="pill-sm add-plus-btn" onclick="plusTap()" aria-label="Add folder or note"><span class="plus-sign">+</span><span class="plus-word">Add</span></button>`;
       btns += `<button class="pill-sm ${editMode ? 'on' : ''}" id="editBtn" onclick="toggleEdit()">Edit</button>`;
     }
     const text = countLabel(node);
