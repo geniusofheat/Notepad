@@ -392,3 +392,8 @@
 #slPage .page-label-row .help-btn { flex:0 0 auto; }
 #slPage .title-line { justify-content:flex-start; }
 #slPage .title-line #titleSlot { flex:1; min-width:0; }
+
+
+/* Keep the date at the far right and give every folder page title 20px of top space. */
+#slPage .nav-row .nav-right { margin-left: auto; }
+#slPage .title-line #titleSlot > h1 { margin-top: 20px; }
