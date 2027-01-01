@@ -231,14 +231,16 @@
   let noteDescEditing = false;
   function noteDescPaint() {
     const item = findNote(nav.item_id) ? findNote(nav.item_id).note : null, box = $('note-desc-display'), btns = $('noteDescBtns');
+    const wrap = $('noteDescBox');
     if (!item || !box || !btns) return;
     if (noteDescEditing) {
-      box.style.display = '';
+      box.style.display = ''; if (wrap) wrap.classList.add('has-body');
       box.innerHTML = `<input id="noteDescIn" class="ndb-input" placeholder="Description" aria-label="Description" value="${esc(item.desc || '')}">`;
       btns.innerHTML = `<button class="ndb-btn" onclick="noteDescSave()">Save</button><button class="ndb-btn" onclick="noteDescCancel()">Cancel</button>`;
       const i = $('noteDescIn'); if (i) i.focus();
     } else {
       box.textContent = item.desc || ''; box.style.display = item.desc ? '' : 'none';
+      if (wrap) wrap.classList.toggle('has-body', !!item.desc);
       btns.innerHTML = `<button class="ndb-btn" onclick="noteDescEdit()">${item.desc ? 'Edit' : '+ Add'}</button>`;
     }
   }

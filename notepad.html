@@ -124,6 +124,9 @@
   ═══════════════════════════════════════════════════════════════════ -->
   <div id="note-editor-view" style="display:none;">
 
+    <p class="note-editor-description">Use the buttons in the formatting toolbar to format your text. Use the Active button to display the selected formats. Press the help button to get a description of what each button does.</p>
+
+
     <!-- ─── NOTE TITLE ROW — the note's title, on the white page right under the
          "Note :" header. It is NOT part of the button toolbar, so a long title
          can wrap here without ever changing the toolbar's height. ──────────── -->
@@ -133,12 +136,13 @@
         <button class="help-btn" id="noteHelpBtn" onclick="show_help_modal()" aria-label="Help"><span class="help-q">?</span><span class="help-word">help</span></button>
       </div>
       <h3 id="note-title-display"></h3>
-      <div id="noteDescBar" class="note-desc-bar"><span class="ndb-label">Description:</span><div id="noteDescBtns"></div></div>
-      <div id="note-desc-display" class="note-desc" style="display:none;"></div>
+      <div id="noteDescBox" class="note-desc-box">
+        <div class="ndb-row"><span class="ndb-label">Description:</span><div id="noteDescBtns"></div></div>
+        <div id="note-desc-display" class="note-desc" style="display:none;"></div>
+      </div>
     </div>
     <!-- ─── END NOTE TITLE ROW ──────────────────────────────────────── -->
 
-    <p class="note-editor-description">Use the buttons in the formatting toolbar to format your text. Use the Active button to display the selected formats. Press the help button to get a description of what each button does.</p>
 
     <div class="note-editor-sticky-toolbar">
 

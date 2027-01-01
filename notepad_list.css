@@ -422,9 +422,12 @@
 #slPage .setup-card .step-input + .step-input { margin-top: 8px; }
 .note-desc { margin: 2px 0 6px; font: 400 14px 'DM Sans', sans-serif; color: #666; }
 
-/* Description bar on the note page */
-.note-desc-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0 6px; padding: 6px 10px; border: 1.5px solid #000; border-radius: 10px; background: #fff; }
-.note-desc-bar .ndb-label { font: 700 17px 'DM Sans', sans-serif; color: #000; }
+/* Description box on the note page: a tool row (label and Edit button) joined to a description area, one bordered container */
+.note-desc-box { margin: 8px 20px 10px; border: 1.5px solid #000; border-radius: 10px; background: #fff; overflow: hidden; }
+.note-desc-box .ndb-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 10px; background: #fff; }
+.note-desc-box.has-body .ndb-row { border-bottom: 1.5px solid #000; }
+.note-desc-box .ndb-label { font: 700 17px 'DM Sans', sans-serif; color: #000; }
+.note-desc-box .note-desc { margin: 0; padding: 10px; background: #fff; font: 400 15px/1.4 'DM Sans', sans-serif; color: #222; overflow-wrap: anywhere; }
 #noteDescBtns { display: flex; gap: 8px; }
 .ndb-btn { height: 34px; padding: 0 14px; border-radius: 18px; border: 1.5px solid #000; background: #fff; color: #000; font: 700 15px 'DM Sans', sans-serif; cursor: pointer; }
 .ndb-input { width: 100%; box-sizing: border-box; height: 38px; padding: 0 10px; border: 1.5px solid #000; border-radius: 8px; font: 400 15px 'DM Sans', sans-serif; }
