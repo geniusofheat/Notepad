@@ -36,7 +36,6 @@
 
 <body>
 <div id="slPage">
-  <div id="crumbs" class="crumbs hidden"></div>
   <nav class="nav-row">
     <button class="nav-btn page-back hidden" id="slBack" onclick="handleBack()">← Back to : Notepad</button>
     <div class="nav-right"><div class="nav-date" id="slDate"></div></div>
@@ -44,10 +43,10 @@
   <div class="page-heading">
     <div class="page-label-row">
       <div class="page-label" id="pageLabel" style="display:none;"></div>
+      <button class="help-btn" id="helpBtn" onclick="show_help_modal()" aria-label="Help"><span class="help-q">?</span><span class="help-word">help</span></button>
     </div>
     <div class="title-line">
       <div id="titleSlot"></div>
-      <button class="help-btn" id="helpBtn" onclick="show_help_modal()" aria-label="Help"><span class="help-q">?</span><span class="help-word">help</span></button>
     </div>
   </div>
   <div class="start-help hidden" id="startHelp"><p id="startHelpText">Use + to add a folder or a note. You can add either one on the main page or inside any folder.</p></div>
@@ -69,12 +68,6 @@
   </div>
 </div>
 
-
-<!-- ═══════════════════════════════════════════════════════════════════════
-     BREADCRUMB — filled in by render_breadcrumb() in the JS
-═══════════════════════════════════════════════════════════════════════ -->
-<div id="breadcrumb"></div>
-<!-- ═══ END BREADCRUMB ═══ -->
 
 <!-- ═══════════════════════════════════════════════════════════════════════
      PAGE HEADER — title, date display, help button
