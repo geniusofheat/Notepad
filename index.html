@@ -74,6 +74,6 @@ body { background: linear-gradient(160deg, #000094 0%, #162e5f 10%, #000 100%) f
   </div>
 </div>
 
-<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('notepad_service_worker.js').catch(() => {});</script>
+<script>if ('serviceWorker' in navigator) { navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister())).catch(() => {}); } if (window.caches) { caches.keys().then((ks) => ks.forEach((k) => caches.delete(k))).catch(() => {}); }</script>
 </body>
 </html>
