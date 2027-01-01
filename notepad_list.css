@@ -412,3 +412,12 @@
 /* Back button: plain "Back", rectangular with a black border, styled like the label. */
 #slPage #slBack.page-back { background: #1d6fd8 !important; color: #fff !important; border: 1.5px solid #000 !important; border-radius: 10px !important;
   min-height: 0; padding: 6px 14px; font: 700 16px/1.2 'DM Sans', sans-serif; }
+
+/* Descriptions under titles */
+#slPage .row-desc { display: block; margin-top: 2px; font-family: 'DM Sans', sans-serif; font-weight: 400; font-size: 13px; line-height: 1.3; color: var(--muted); }
+#slPage .page-desc { margin: 2px 0 0 20px; font-size: 14px; color: var(--muted); font-family: 'DM Sans', sans-serif; }
+#slPage .desc-tap { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 2px 0 0; font: 400 13px 'DM Sans', sans-serif; color: var(--muted); }
+#slPage .desc-empty { font-style: italic; opacity: .7; }
+#slPage .desc-edit { height: 34px; font-size: 14px; margin-top: 4px; }
+#slPage .setup-card .step-input + .step-input { margin-top: 8px; }
+.note-desc { margin: 2px 0 6px; font: 400 14px 'DM Sans', sans-serif; color: #666; }

@@ -90,6 +90,15 @@
     return `<button class="edit-tap ${cls || ''}" data-kind="${kind}" data-id="${id}">${esc(value)}</button>`;
   }
 
+  /* description under a title: tap to edit (only in Edit mode); shown as small text otherwise */
+  function descEdit(kind, id, value) {
+    if (editRef && editRef.kind === kind && editRef.id === id) {
+      return `<input class="text-input edit-in desc-edit" data-kind="${kind}" data-id="${id}" placeholder="Description" aria-label="Description" value="${esc(value)}">`;
+    }
+    return `<button class="edit-tap desc-tap ${value ? '' : 'desc-empty'}" data-kind="${kind}" data-id="${id}">${value ? esc(value) : '+ description'}</button>`;
+  }
+  const descHtml = (v) => v ? `<span class="row-desc">${esc(v)}</span>` : '';
+
   /* notes: a row each, tap to open */
   function noteRows(node) {
     const ed = editMode && !locked;
@@ -97,9 +106,9 @@
       <div class="row sub-row">
         ${ed
           ? `<button class="check-btn sel-btn ${sel.has('n' + n.id) ? 'sel-on' : ''}" onclick="toggleSel('n${n.id}')" aria-pressed="${sel.has('n' + n.id)}" aria-label="Select ${esc(n.title)} to move"><span class="box">${CHECK_SVG}</span></button>
-             <div class="sub-name">${editBtn('note', n.id, n.title, 'Note title', '')}</div>
+             <div class="sub-name">${editBtn('note', n.id, n.title, 'Note title', '')}${descEdit('notedesc', n.id, n.desc || '')}</div>
              <button class="remove-btn" onclick="removeNote('${n.id}')" aria-label="Remove ${esc(n.title)}">${X_SVG}</button>`
-          : `<button class="sub-open" onclick="openNoteRow('${n.id}')"><span class="row-name">${esc(n.title)}</span><span class="chev" aria-hidden="true">›</span></button>`}
+          : `<button class="sub-open" onclick="openNoteRow('${n.id}')"><span class="row-name">${esc(n.title)}${descHtml(n.desc)}</span><span class="chev" aria-hidden="true">›</span></button>`}
       </div>`).join('')}</div></section>`;
   }
 
@@ -111,9 +120,9 @@
       <div class="row sub-row">
         ${ed
           ? `<button class="check-btn sel-btn ${sel.has('f' + k.id) ? 'sel-on' : ''}" onclick="toggleSel('f${k.id}')" aria-pressed="${sel.has('f' + k.id)}" aria-label="Select ${esc(k.title)} to move"><span class="box">${CHECK_SVG}</span></button>
-             <div class="sub-name">${editBtn('list', k.id, k.title, 'Folder title', '')}</div><span class="sub-count">${rowCount(k)}</span>
+             <div class="sub-name">${editBtn('list', k.id, k.title, 'Folder title', '')}${descEdit('listdesc', k.id, k.desc || '')}</div><span class="sub-count">${rowCount(k)}</span>
              <button class="remove-btn" onclick="removeList('${k.id}')" aria-label="Remove ${esc(k.title)}">${X_SVG}</button>`
-          : `<button class="sub-open" onclick="openList('${k.id}')"><span class="row-name">${esc(k.title)}</span><span class="row-info">${rowCount(k)}</span><span class="chev" aria-hidden="true">›</span></button>`}
+          : `<button class="sub-open" onclick="openList('${k.id}')"><span class="row-name">${esc(k.title)}${descHtml(k.desc)}</span><span class="row-info">${rowCount(k)}</span><span class="chev" aria-hidden="true">›</span></button>`}
       </div>`).join('')}</div></section>`;
   }
 
@@ -130,7 +139,8 @@
     return `<h2 class="setup-title">Setup instructions:</h2><div class="card setup-card">
       <p class="step-t">Please type a name for your new ${word} and press save.</p>
       <div class="step-input"><input id="plusName" class="text-input" aria-label="Name of your ${word}">
-        <button class="btn-dark" onclick="plusConfirm()">Save</button>${cancel}</div></div>`;
+        <button class="btn-dark" onclick="plusConfirm()">Save</button>${cancel}</div>
+      <div class="step-input"><input id="plusDesc" class="text-input" placeholder="Description (optional)" aria-label="Description of your ${word}"></div></div>`;
   }
 
   const selFolderIds = () => new Set([...sel].filter((k) => k[0] === 'f').map((k) => k.slice(1)));
@@ -158,7 +168,7 @@
     if (node.items.length) html += `<div class="sec-box"><div class="list-section-label">Notes:</div>${noteRows(node)}</div>`;
     list.innerHTML = html;
 
-    $('titleSlot').innerHTML = `<h1 id="pageTitle">${editMode && !locked && !isRoot ? editBtn('title', node.id, node.title, 'Folder title', 'title') : esc(node.title)}</h1>`;
+    $('titleSlot').innerHTML = `<h1 id="pageTitle">${editMode && !locked && !isRoot ? editBtn('title', node.id, node.title, 'Folder title', 'title') : esc(node.title)}</h1>` + (isRoot ? '' : (editMode && !locked ? `<div class="page-desc">${descEdit('titledesc', node.id, node.desc || '')}</div>` : (node.desc ? `<div class="page-desc">${esc(node.desc)}</div>` : '')));
     const has = visibleFolders(node).length || node.items.length;
     setPageLabel(isRoot ? '' : 'FOLDER:');
     // Help button: on the same row as the FOLDER: label, far right. The main page has no label, so it stays beside the title.
@@ -202,6 +212,7 @@
     document.querySelector('main').classList.add('hide-line');
     const tl = document.querySelector('header .title-line'); if (tl) tl.style.display = 'none';
     $('note-title-display').textContent = item.title;
+    const nd = $('note-desc-display'); if (nd) { nd.textContent = item.desc || ''; nd.style.display = item.desc ? '' : 'none'; }
     set_header_title('Note');
     reset_fmt_toolbar();
     $('note-textarea').innerHTML = item.content || '';
@@ -238,9 +249,10 @@
   window.plusConfirm = () => {
     const name = ($('plusName') || {}).value ? $('plusName').value.trim() : '';
     if (!name) return;
+    const desc = ($('plusDesc') || {}).value ? $('plusDesc').value.trim() : '';
     const node = curNode(); kids(node);
-    if (plusKind === 'list') node.children.unshift({ id: make_id(), title: name, created: now(), updated: now(), items: [], children: [] });
-    else if (plusKind === 'note') node.items.unshift({ id: make_id(), title: name, content: '', created: now(), updated: now() });
+    if (plusKind === 'list') node.children.unshift({ id: make_id(), title: name, desc: desc, created: now(), updated: now(), items: [], children: [] });
+    else if (plusKind === 'note') node.items.unshift({ id: make_id(), title: name, desc: desc, content: '', created: now(), updated: now() });
     if (path.length) stamp(node);
     else if (plusKind === 'note') stamp(rootStorage());
     plusOpen = false; plusKind = null;
@@ -322,6 +334,9 @@ function setMoveActive(on) { const m = document.getElementById('moveBtn'), v = d
   /* ---------- rename in place ---------- */
   function apply(inp) {
     const kind = inp.dataset.kind, id = inp.dataset.id, val = inp.value.trim(), node = curNode();
+    if (kind === 'titledesc') { if (val) node.desc = val; else delete node.desc; stamp(node); return; }
+    if (kind === 'listdesc') { const k = node.children.find((x) => x.id === id); if (k) { if (val) k.desc = val; else delete k.desc; stamp(k); } return; }
+    if (kind === 'notedesc') { const n = node.items.find((x) => x.id === id); if (n) { if (val) n.desc = val; else delete n.desc; stamp(n); } return; }
     if (!val) return;
     if (kind === 'title') { node.title = val; stamp(node); }
     else if (kind === 'list') { const k = node.children.find((x) => x.id === id); if (k) { k.title = val; stamp(k); } }
