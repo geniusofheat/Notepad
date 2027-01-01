@@ -391,7 +391,7 @@
 #slPage .page-label-row .page-label { margin:0; }
 #slPage .page-label-row .help-btn { flex:0 0 auto; }
 #slPage .title-line { justify-content:space-between; }
-#slPage .title-line #helpBtn { flex:0 0 auto; margin-left:12px; }
+#slPage .title-line #helpBtn { flex:0 0 auto; margin-left:12px; margin-right:20px; }
 #slPage .title-line #titleSlot { flex:1; min-width:0; }
 
 
