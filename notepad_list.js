@@ -164,16 +164,6 @@
     $('slBack').classList.toggle('hidden', isRoot);
     setBackLabel('slBack', path.length > 1 ? nodeByPath(path.slice(0, -1)).title : 'Notepad');
     $('startHelp').classList.toggle('hidden', !isRoot);
-    const box = $('crumbs');
-    if (!path.length) box.classList.add('hidden');
-    else {
-      let h = `<button onclick="openPath(0)">Notepad</button>`;
-      path.forEach((id, k) => {
-        const n = nodeByPath(path.slice(0, k + 1));
-        h += `<span class="sep">›</span>` + (k === path.length - 1 ? `<span class="here">${esc(n.title)}</span>` : `<button onclick="openPath(${k + 1})">${esc(n.title)}</button>`);
-      });
-      box.innerHTML = h; box.classList.remove('hidden');
-    }
     if (plusOpen && plusKind) { const i = $('plusName'); if (i) i.focus(); }
   }
 
