@@ -988,12 +988,11 @@
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
-<script src="notepad_sync.js?v=4"></script>
-<script src="notepad_fonts.js?v=3"></script>
-<script src="notepad_engine.js?v=9"></script>
-<script src="notepad_list.js?v=3"></script>
-<script src="notepad_photos.js?v=3"></script>
-<script src="notepad_menu.js?v=3"></script>
+<script>
+  ['notepad_sync.js','notepad_fonts.js','notepad_engine.js','notepad_list.js','notepad_photos.js','notepad_menu.js'].forEach(function (f) {
+    document.write('<scr' + 'ipt src="' + f + '?refresh=' + notepadCssRefresh + '"></scr' + 'ipt>');
+  });
+</script>
 
 <script>
   if ('serviceWorker' in navigator) {
