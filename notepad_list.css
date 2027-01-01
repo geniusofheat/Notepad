@@ -279,7 +279,7 @@
 #slPage #grocery-list .sec-head .group-title,
 #slPage #grocery-list .head-title .group-title,
 #slPage .sub-open .row-name,
-#slPage .sub-open .edit-tap.row-name { font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 22px; color: var(--ink); }
+#slPage .sub-open .edit-tap.row-name { font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 17px; color: var(--ink); }
 #slPage .cat-row > span:first-child,
 #slPage .sub-row-btn > span:first-child { font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 17px; color: var(--ink); }
 #slPage .sec-box .menu-card { padding-left: 30px; }
