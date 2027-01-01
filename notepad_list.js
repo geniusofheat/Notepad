@@ -20,7 +20,7 @@
   /* small helpers for the folder pages: what the Back button says, the label above the title, the Lock button */
   const setBackLabel = (btnOrId, dest) => {
     const b = typeof btnOrId === 'string' ? document.getElementById(btnOrId) : btnOrId;
-    if (b) b.textContent = '\u2190 Back to : ' + dest;
+    if (b) b.textContent = '\u2190 Back';
   };
   const setPageLabel = (text) => {
     const e = document.getElementById('pageLabel');
