@@ -2,7 +2,7 @@
 // Keeps the whole app on the phone so it opens with no internet.
 // Change CACHE_NAME (v4 -> v5 ...) whenever you upload new files so phones pick them up.
 
-const CACHE_NAME = 'notepad-v27';
+const CACHE_NAME = 'notepad-v28';
 
 // Every file the app needs, all stored the first time the app is opened online.
 const ASSETS = [
@@ -52,8 +52,8 @@ self.addEventListener('activate', (e) => {
   self.clients.claim();
 });
 
-// Stored copy first (instant, works offline); a fresh copy is fetched in the background
-// and used the next time the app opens.
+// Fresh copy first (so a change you upload shows up right away); the stored copy is used
+// only when there is no internet, so the app still opens offline.
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
@@ -66,13 +66,10 @@ self.addEventListener('fetch', (e) => {
 
   e.respondWith(
     caches.open(CACHE_NAME).then((cache) =>
-      cache.match(e.request, { ignoreSearch: url.origin === self.location.origin }).then((cached) => {
-        const fresh = fetch(e.request).then((res) => {
-          if (res && (res.ok || res.type === 'opaque')) cache.put(e.request, res.clone());
-          return res;
-        }).catch(() => cached);
-        return cached || fresh;
-      })
+      fetch(e.request, own ? { cache: 'no-cache' } : undefined).then((res) => {
+        if (res && (res.ok || res.type === 'opaque')) cache.put(e.request, res.clone());
+        return res;
+      }).catch(() => cache.match(e.request, { ignoreSearch: own }))
     )
   );
 });
