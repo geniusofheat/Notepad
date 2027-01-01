@@ -281,7 +281,7 @@
 #slPage .sub-open .row-name,
 #slPage .sub-open .edit-tap.row-name { font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 22px; color: var(--ink); }
 #slPage .cat-row > span:first-child,
-#slPage .sub-row-btn > span:first-child { font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 19px; color: var(--ink); }
+#slPage .sub-row-btn > span:first-child { font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 17px; color: var(--ink); }
 #slPage .sec-box .menu-card { padding-left: 30px; }
 #slPage .sec-head > .sel-btn { margin-right: 6px; flex: 0 0 auto; }
 #slPage .menu-page .menu-card,
@@ -364,7 +364,7 @@
 /* Section titles inside the folder and note containers. */
 #slPage .list-section-label {
   margin: 10px 12px 0;
-  font: 700 17px/1.25 'DM Sans', sans-serif;
+  font: 700 19px/1.25 'DM Sans', sans-serif;
   color: var(--ink);
 }
 
