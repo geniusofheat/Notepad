@@ -212,7 +212,7 @@
     document.querySelector('main').classList.add('hide-line');
     const tl = document.querySelector('header .title-line'); if (tl) tl.style.display = 'none';
     $('note-title-display').textContent = item.title;
-    const nd = $('note-desc-display'); if (nd) { nd.textContent = item.desc || ''; nd.style.display = item.desc ? '' : 'none'; }
+    noteDescEditing = false; noteDescPaint();
     set_header_title('Note');
     reset_fmt_toolbar();
     $('note-textarea').innerHTML = item.content || '';
@@ -226,6 +226,30 @@
     fit_note_area();
   };
   window.open_note_ = window.open_note;
+
+  /* ---------- description bar on the note page ---------- */
+  let noteDescEditing = false;
+  function noteDescPaint() {
+    const item = findNote(nav.item_id) ? findNote(nav.item_id).note : null, box = $('note-desc-display'), btns = $('noteDescBtns');
+    if (!item || !box || !btns) return;
+    if (noteDescEditing) {
+      box.style.display = '';
+      box.innerHTML = `<input id="noteDescIn" class="ndb-input" placeholder="Description" aria-label="Description" value="${esc(item.desc || '')}">`;
+      btns.innerHTML = `<button class="ndb-btn" onclick="noteDescSave()">Save</button><button class="ndb-btn" onclick="noteDescCancel()">Cancel</button>`;
+      const i = $('noteDescIn'); if (i) i.focus();
+    } else {
+      box.textContent = item.desc || ''; box.style.display = item.desc ? '' : 'none';
+      btns.innerHTML = `<button class="ndb-btn" onclick="noteDescEdit()">${item.desc ? 'Edit' : '+ Add'}</button>`;
+    }
+  }
+  window.noteDescEdit = () => { noteDescEditing = true; noteDescPaint(); };
+  window.noteDescCancel = () => { noteDescEditing = false; noteDescPaint(); };
+  window.noteDescSave = () => {
+    const r = findNote(nav.item_id), i = $('noteDescIn');
+    if (r && i) { const v = i.value.trim(); if (v) r.note.desc = v; else delete r.note.desc; r.note.updated = now(); save(); }
+    noteDescEditing = false; noteDescPaint();
+  };
+  document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target && e.target.id === 'noteDescIn') { e.preventDefault(); window.noteDescSave(); } });
 
   window.back_one_level = function () {
     try { auto_save_current_note(); } catch (err) { console.error('Save on Back failed:', err); }
