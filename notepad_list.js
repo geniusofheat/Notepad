@@ -171,9 +171,6 @@
     $('titleSlot').innerHTML = `<h1 id="pageTitle">${editMode && !locked && !isRoot ? editBtn('title', node.id, node.title, 'Folder title', 'title') : esc(node.title)}</h1>` + (isRoot ? '' : (editMode && !locked ? `<div class="page-desc">${descEdit('titledesc', node.id, node.desc || '')}</div>` : (node.desc ? `<div class="page-desc">${esc(node.desc)}</div>` : '')));
     const has = visibleFolders(node).length || node.items.length;
     setPageLabel(isRoot ? '' : 'FOLDER:');
-    // Help button: on the same row as the FOLDER: label, far right. The main page has no label, so it stays beside the title.
-    const hb = $('helpBtn'), labelRow = document.querySelector('#slPage .page-label-row'), titleLine = document.querySelector('#slPage .title-line');
-    if (hb && labelRow && titleLine) { if (isRoot) { if (hb.parentNode !== titleLine) titleLine.appendChild(hb); } else if (hb.parentNode !== labelRow) labelRow.appendChild(hb); }
     $('slBack').classList.toggle('hidden', isRoot);
     setBackLabel('slBack', path.length > 1 ? nodeByPath(path.slice(0, -1)).title : 'Notepad');
     $('startHelp').classList.toggle('hidden', !isRoot);

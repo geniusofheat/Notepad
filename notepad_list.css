@@ -398,7 +398,6 @@
 #slPage .page-label-row .page-label { margin:0; }
 #slPage .page-label-row .help-btn { flex:0 0 auto; }
 #slPage .title-line { justify-content:space-between; }
-#slPage .title-line #helpBtn { flex:0 0 auto; margin-left:12px; margin-right:20px; }
 #slPage .title-line #titleSlot { flex:1; min-width:0; }
 
 
@@ -407,7 +406,6 @@
 #slPage .title-line #titleSlot .page-title,
 #slPage .title-line #titleSlot > h1 { margin-left: 20px; margin-top: 0; }
 
-#slPage .page-label-row #helpBtn { flex:0 0 auto; margin-left:12px; margin-right:20px; }
 
 /* Back button: plain "Back", rectangular with a black border, styled like the label. */
 #slPage #slBack.page-back { background: #1d6fd8 !important; color: #fff !important; border: 1.5px solid #000 !important; border-radius: 10px !important;
@@ -429,3 +427,9 @@
 #noteDescBtns { display: flex; gap: 8px; }
 .ndb-btn { height: 36px; padding: 0 14px; border-radius: 18px; border: 1.5px solid #000; background: #fff; color: #000; font: 700 15px 'DM Sans', sans-serif; cursor: pointer; }
 .ndb-input { width: 100%; box-sizing: border-box; height: 38px; padding: 0 10px; border: 1.5px solid #000; border-radius: 8px; font: 400 15px 'DM Sans', sans-serif; }
+
+/* Help button sits in the top row, left of the date, on every page: exactly 20px between them (the date has no margin of its own). */
+#slPage .nav-right, header .nav-right { gap: 20px; }
+header .help-btn { width: 31px; height: 31px; border-radius: 4px; background: #1d6fd8; border: 1.5px solid #1d6fd8; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+header .help-btn .help-q { font-size: 12px; }
+header .help-btn .help-word { font-size: 7px; }

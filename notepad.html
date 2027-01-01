@@ -79,6 +79,7 @@
     <button class="nav-btn" id="navBackBtn" onclick="handleBack()" style="display:none;">← Back</button>
   </div>
   <div class="nav-right">
+    <button class="help-btn" id="noteHelpBtn" onclick="show_help_modal()" aria-label="Help"><span class="help-q">?</span><span class="help-word">help</span></button>
     <div class="notepad-date" id="dateDisplay"></div>
   </div>
 </header>
@@ -132,7 +133,7 @@
     <div class="note-title-row">
       <div class="note-label-row">
         <div class="note-title-label">NOTE:</div>
-        <div class="note-label-right"><div id="noteDescBtns"></div><button class="help-btn" id="noteHelpBtn" onclick="show_help_modal()" aria-label="Help"><span class="help-q">?</span><span class="help-word">help</span></button></div>
+        <div class="note-label-right"><div id="noteDescBtns"></div></div>
       </div>
       <h3 id="note-title-display"></h3>
       <div id="noteDescBox" class="note-desc-box" style="display:none;">
