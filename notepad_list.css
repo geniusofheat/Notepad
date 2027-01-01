@@ -410,5 +410,5 @@
 #slPage .page-label-row #helpBtn { flex:0 0 auto; margin-left:12px; margin-right:20px; }
 
 /* Back button: plain "Back", rectangular with a black border, styled like the label. */
-#slPage #slBack.page-back { background: #fff !important; color: #000 !important; border: 1.5px solid #000 !important; border-radius: 10px !important;
+#slPage #slBack.page-back { background: #1d6fd8 !important; color: #fff !important; border: 1.5px solid #000 !important; border-radius: 10px !important;
   min-height: 0; padding: 6px 14px; font: 700 16px/1.2 'DM Sans', sans-serif; }
