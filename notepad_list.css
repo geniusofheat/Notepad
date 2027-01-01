@@ -151,10 +151,10 @@
 #slPage .pill-sm.on { background: var(--ink); color: #fff; }
 #slPage .node { margin-bottom: 4px; }
 #slPage .sub-row { padding: 0 6px 0 0; }
-#slPage .sub-open { flex: 1; display: flex; align-items: center; gap: 10px; background: none; border: 0; padding: 14px 10px; font: inherit; text-align: left; cursor: pointer; color: inherit; min-width: 0; }
+#slPage .sub-open { flex: 1; display: flex; align-items: center; gap: 10px; background: none; border: 0; padding: 7px 10px; font: inherit; text-align: left; cursor: pointer; color: inherit; min-width: 0; }
 #slPage .sub-open .row-name { flex: 1; }
 #slPage .sub-open .chev { font-size: 22px; color: var(--muted); }
-#slPage .sub-name { flex: 1; padding: 14px 10px; font-size: 18px; overflow-wrap: anywhere; }
+#slPage .sub-name { flex: 1; padding: 7px 10px; font-size: 18px; overflow-wrap: anywhere; }
 #slPage .sub-count { font-size: 15px; color: var(--muted); padding-right: 6px; white-space: nowrap; }
 #slPage .sub-add { gap: 8px; padding: 8px; flex-wrap: wrap; }
 #slPage .sub-add .text-input { flex: 1; min-width: 120px; }
