@@ -372,6 +372,7 @@
 /* Horizontal bar directly below the folder-count bar, matching Meal Planner Notepad. */
 #slPage .progress {
   height: 8px;
+  margin-block: -10px;
   border-radius: 999px;
   background: #E3DDCF;
   overflow: hidden;
