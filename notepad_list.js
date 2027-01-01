@@ -234,13 +234,13 @@
     const wrap = $('noteDescBox');
     if (!item || !box || !btns) return;
     if (noteDescEditing) {
-      box.style.display = ''; if (wrap) wrap.classList.add('has-body');
+      box.style.display = ''; if (wrap) wrap.style.display = '';
       box.innerHTML = `<input id="noteDescIn" class="ndb-input" placeholder="Description" aria-label="Description" value="${esc(item.desc || '')}">`;
       btns.innerHTML = `<button class="ndb-btn" onclick="noteDescSave()">Save</button><button class="ndb-btn" onclick="noteDescCancel()">Cancel</button>`;
       const i = $('noteDescIn'); if (i) i.focus();
     } else {
       box.textContent = item.desc || ''; box.style.display = item.desc ? '' : 'none';
-      if (wrap) wrap.classList.toggle('has-body', !!item.desc);
+      if (wrap) wrap.style.display = item.desc ? '' : 'none';
       btns.innerHTML = `<button class="ndb-btn" onclick="noteDescEdit()">${item.desc ? 'Edit' : '+ Add'}</button>`;
     }
   }

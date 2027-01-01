@@ -133,12 +133,11 @@
     <div class="note-title-row">
       <div class="note-label-row">
         <div class="note-title-label">NOTE:</div>
-        <button class="help-btn" id="noteHelpBtn" onclick="show_help_modal()" aria-label="Help"><span class="help-q">?</span><span class="help-word">help</span></button>
+        <div class="note-label-right"><div id="noteDescBtns"></div><button class="help-btn" id="noteHelpBtn" onclick="show_help_modal()" aria-label="Help"><span class="help-q">?</span><span class="help-word">help</span></button></div>
       </div>
       <h3 id="note-title-display"></h3>
-      <div id="noteDescBox" class="note-desc-box">
-        <div class="ndb-row"><span class="ndb-label">Description:</span><div id="noteDescBtns"></div></div>
-        <div id="note-desc-display" class="note-desc" style="display:none;"></div>
+      <div id="noteDescBox" class="note-desc-box" style="display:none;">
+        <div id="note-desc-display" class="note-desc"></div>
       </div>
     </div>
     <!-- ─── END NOTE TITLE ROW ──────────────────────────────────────── -->
