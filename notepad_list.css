@@ -394,6 +394,7 @@
 #slPage .title-line #titleSlot { flex:1; min-width:0; }
 
 
-/* Keep the date at the far right and give every folder page title 20px of top space. */
+/* Folder titles: keep the date right and inset titles from the left edge. */
 #slPage .nav-row .nav-right { margin-left: auto; }
-#slPage .title-line #titleSlot > h1 { margin-top: 20px; }
+#slPage .title-line #titleSlot .page-title,
+#slPage .title-line #titleSlot > h1 { margin-left: 20px; margin-top: 0; }
